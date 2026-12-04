@@ -24,7 +24,7 @@ export const DEMO_USERS: Array<{
   patientId?: string;
 }> = [
   { id: 'usr-admin', email: 'admin@pharmaos.in', fullName: 'Aarav Mehta', role: 'ORG_ADMIN', storeId: 'store-retail-01' },
-  { id: 'usr-owner', email: 'owner@pharmaos.in', fullName: 'Kavita Deshmukh', role: 'PHARMACY_OWNER', storeId: 'store-retail-01' },
+  { id: 'usr-owner', email: 'owner@pharmaos.in', fullName: 'Prerna Chotwani', role: 'PHARMACY_OWNER', storeId: 'store-retail-01' },
   { id: 'usr-mgr', email: 'manager@pharmaos.in', fullName: 'Rohan Kulkarni', role: 'STORE_MANAGER', storeId: 'store-retail-01' },
   { id: 'usr-pharm', email: 'pharmacist@pharmaos.in', fullName: 'Dr. Neha Joshi, RPh', role: 'REGISTERED_PHARMACIST', storeId: 'store-retail-01', pharmacistRegNo: 'MH-PCI-44821' },
   { id: 'usr-cashier', email: 'cashier@pharmaos.in', fullName: 'Suresh Patil', role: 'CASHIER', storeId: 'store-retail-01' },
