@@ -1,0 +1,14 @@
+# Ecosystem Integration Status
+
+| Integration / Adapter | Direction | Protocol / Format | Status in Current Build | Notes & Prerequisites for Live Production |
+|---|---|---|---|---|
+| **Module 6: National Entity Data Lake** | Inbound | REST / JSON | **Implemented + Sandbox Adapter** | Supports 60-sec store onboarding (Drug License 20/21/20B/21B/20C, GSTIN, distributor mappings) and catalog sync. Requires live Data Lake URL & API key for production. |
+| **Module 5: Metro-Line Control Tower** | Bidirectional | REST / Webhook (HMAC) | **Implemented + Sandbox Adapter** | Emits anonymized, privacy-scrubbed dispensing velocity & receives batch recall events (`<5s` local block). Zero patient PII leaves store. |
+| **Stage 2: EPCIS / VRS Anti-Counterfeit** | Outbound Query | REST / GS1 2D DataMatrix | **Implemented + Sandbox Adapter** | Parses GS1 AI `(01)/(10)/(17)/(21)` barcodes. Displays explicit `UNVERIFIED` when upstream VRS is unreachable; never fakes authenticity. |
+| **Stage 3 Stockist / Pharmarack / Retailio / Marg / Tally** | Bidirectional | QR Payload / ASN JSON / CSV / XML | **Implemented + Sandbox Adapter** | Zero-typing QR/ASN 100-line inwarding, PO dispatch, and expiry debit-note export work end-to-end; live B2B portals require vendor credentials. |
+| **Hospital HIS / EMR** | Bidirectional | HL7 FHIR R4 (`MedicationRequest`, `Patient`, `MedicationDispense`, `MedicationAdministration`) + REST | **Implemented (Live API + Sandbox Feed)** | Real FHIR R4 REST endpoints exposed under `/api/v1/fhir/*` for external hospital EMRs + built-in demo HIS feed. |
+| **Indian TPAs / PM-JAY / CGHS / ECHS** | Outbound / Status | Structured JSON / NHCX-style Claim Bundle | **Implemented + Sandbox Adapter** | Full claim lifecycle & export formatter; live payer adjudication requires NHCX/TPA sandbox credentials. |
+| **WhatsApp Business Cloud API** | Outbound / Webhook | Meta Graph REST / Webhook | **Implemented + Sandbox Adapter** | Consent-gated refill reminders & one-tap refill link; falls back to queued outbound log when `WHATSAPP_TOKEN` is unset. |
+| **Dynamic UPI QR / Razorpay / Pine Labs** | Outbound / Webhook | UPI `upi://pay` QR + REST/Webhook HMAC | **Implemented + Sandbox Adapter** | Generates real standard UPI QR payloads & verifies webhook signatures; live settlement requires merchant API keys. |
+| **AI LLM / Vision OCR Providers** | Outbound (ZDR) | OpenAI-compatible / DeepSeek / Qwen / Gemini REST | **Implemented + Deterministic Fallback** | Strips PII & sets Zero-Data-Retention headers; falls back to local deterministic OCR parser & optimization engines when API key is unset. |
+| **Barcode Scanners & ESC/POS Thermal Printers** | Local Hardware | USB/BT HID Keyboard + ESC/POS Raw / Print CSS | **Implemented** | HID keyboard wedge works natively in Web & Electron; Electron IPC exposes ESC/POS raw buffer & native silent print hooks. |

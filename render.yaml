@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: pharma-os-stage4
+    runtime: node
+    plan: starter
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PII_ENCRYPTION_KEY
+        generateValue: true
+      - key: WEBHOOK_HMAC_SECRET
+        generateValue: true
+      - key: SQLITE_PATH
+        value: /tmp/pharma_os.db
+    healthCheckPath: /api/v1/health
