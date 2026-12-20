@@ -650,7 +650,7 @@ export function PosPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-4 gap-2 text-xs">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                       <div>
                         <label className="block text-[10px] text-slate-500">Batch (FEFO)</label>
                         <select

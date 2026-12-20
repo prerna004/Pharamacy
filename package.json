@@ -2,6 +2,9 @@
   "name": "pharma-os-stage4",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "description": "Autonomous AI-Native Retail Pharmacy & Hospital Dispensary OS (Stage 4)",
   "workspaces": [
     "server",
@@ -16,9 +19,12 @@
     "test:perf": "npx tsx tests/perf/run-benchmarks.ts",
     "test:e2e": "npx playwright test",
     "electron": "npm run build && npx electron electron/main.cjs",
+    "mobile:sync": "npm --workspace=web run build && npx cap sync android",
+    "mobile:open": "npx cap open android",
     "typecheck": "npm --workspace=server run typecheck && npm --workspace=web run typecheck"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
     "@playwright/test": "^1.58.2",
     "concurrently": "^9.1.2",
     "electron": "^35.1.5",
@@ -28,5 +34,9 @@
   },
   "overrides": {
     "rollup": "npm:@rollup/wasm-node@4.70.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
   }
 }

@@ -57,3 +57,37 @@ test('Cashier role isolation & mobile responsive delivery view E2E', async ({ pa
   await expect(page.getByRole('link', { name: 'Hospital Pharmacy' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Reports' })).toHaveCount(0);
 });
+
+test('Mobile viewport responsiveness (390x844), bottom nav, PWA manifest & icons', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  // Verify PWA manifest and icons are served cleanly
+  const manifestRes = await page.request.get('/manifest.webmanifest');
+  expect(manifestRes.status()).toBe(200);
+  const manifest = await manifestRes.json();
+  expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
+
+  const iconRes = await page.request.get('/icons/icon-192.png');
+  expect(iconRes.status()).toBe(200);
+
+  await page.goto('/login');
+  await page.getByLabel('Work Email').fill('pharmacist@pharmaos.in');
+  await page.getByLabel('Password').fill('PharmaOS@2026');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Operational Overview' })).toBeVisible();
+
+  // Mobile bottom navigation bar should be visible
+  const mobileNav = page.getByRole('navigation', { name: 'Mobile quick navigation' });
+  await expect(mobileNav).toBeVisible();
+
+  // Check zero horizontal overflow on Overview, POS, Inventory, and Reports
+  for (const route of ['/overview', '/pos', '/inventory', '/reports']) {
+    await page.goto(route);
+    await page.waitForLoadState('networkidle');
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1
+    );
+    expect(hasOverflow, `Horizontal overflow detected on ${route}`).toBe(false);
+  }
+});

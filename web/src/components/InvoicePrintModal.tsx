@@ -75,8 +75,8 @@ export function InvoicePrintModal({
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full max-h-[90vh] flex flex-col">
-        <div className="no-print p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="no-print p-3 sm:p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold">GST Tax Invoice: {invoice.sale.invoice_no}</h3>
             <div className="flex rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden text-xs">
               <button
@@ -110,7 +110,7 @@ export function InvoicePrintModal({
           </div>
         </div>
 
-        <div className="p-6 overflow-y-auto bg-slate-50 dark:bg-slate-950 flex justify-center">
+        <div className="p-3 sm:p-6 overflow-y-auto bg-slate-50 dark:bg-slate-950 flex justify-center">
           <div
             className={`bg-white text-slate-900 border border-slate-200 p-5 ${
               format === 'THERMAL' ? 'w-[320px] font-mono text-xs' : 'w-full text-xs'
@@ -131,6 +131,7 @@ export function InvoicePrintModal({
               </div>
             </div>
 
+            <div className="overflow-x-auto">
             <table className="w-full border-collapse mb-3">
               <thead>
                 <tr className="border-b border-slate-300 text-left">
@@ -158,6 +159,7 @@ export function InvoicePrintModal({
                 ))}
               </tbody>
             </table>
+            </div>
 
             <div className="border-t border-slate-300 pt-2 flex justify-between items-start gap-4">
               <div>

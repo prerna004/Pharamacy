@@ -206,9 +206,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="p-3 border-t border-slate-200 dark:border-slate-800">
+        <div className="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          {!collapsed && stores.length > 0 && (
+            <div className="sm:hidden">
+              <label htmlFor="mobile-store-select" className="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">
+                Active Store
+              </label>
+              <select
+                id="mobile-store-select"
+                disabled={!canSwitchStore}
+                value={activeStoreId}
+                onChange={(e) => switchStore(e.target.value)}
+                className="w-full text-xs font-medium px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 disabled:opacity-75"
+              >
+                {stores.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           {!collapsed && user && (
-            <div className="mb-2">
+            <div className="mb-1">
               <div className="text-xs font-semibold truncate">{user.fullName}</div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user.role.replace(/_/g, ' ')}</div>
             </div>
@@ -244,8 +264,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="search"
                 value={globalQuery}
                 onChange={(e) => setGlobalQuery(e.target.value)}
-                placeholder="Search medicine, salt, or barcode (Ctrl+K)"
-                className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                placeholder="Search medicine or barcode..."
+                className="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
               {searchResults.length > 0 && (
                 <div className="absolute left-0 right-0 mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50 divide-y divide-slate-100 dark:divide-slate-800">
@@ -338,8 +358,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-6 max-w-[1600px] w-full mx-auto">{children}</main>
+        <main className="flex-1 p-3 sm:p-4 md:p-6 pb-20 lg:pb-6 max-w-[1600px] w-full mx-auto">{children}</main>
       </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="flex items-stretch justify-around h-14">
+          {visibleNav.slice(0, 4).map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `flex-1 flex flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium transition-colors ${
+                    isActive
+                      ? 'text-teal-700 dark:text-teal-400'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`
+                }
+              >
+                <Icon className="h-4 w-4" />
+                <span className="truncate max-w-[68px]">{item.label}</span>
+              </NavLink>
+            );
+          })}
+          {visibleNav.length > 4 && (
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="flex-1 flex flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium text-slate-500 dark:text-slate-400"
+            >
+              <Menu className="h-4 w-4" />
+              <span>More</span>
+            </button>
+          )}
+        </div>
+      </nav>
 
       <AiCopilotDrawer open={copilotOpen} onClose={() => setCopilotOpen(false)} />
     </div>

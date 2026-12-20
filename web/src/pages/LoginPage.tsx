@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Activity, AlertCircle, Lock, Mail } from 'lucide-react';
+import { Activity, AlertCircle, Lock, Mail, Server } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { ApiError } from '../lib/api';
+import { ApiError, getApiBaseUrl, setApiBaseUrl } from '../lib/api';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -10,8 +10,37 @@ export function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [apiBase, setApiBase] = useState(() => getApiBaseUrl());
+  const [serverStatus, setServerStatus] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [testingServer, setTestingServer] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  const handleSaveAndTestServer = async () => {
+    const cleaned = apiBase.trim().replace(/\/+$/, '');
+    setApiBaseUrl(cleaned);
+    setApiBase(cleaned);
+    setTestingServer(true);
+    setServerStatus(null);
+    try {
+      const res = await fetch(`${cleaned}/api/v1/health`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as { status?: string; stores?: number };
+      setServerStatus({
+        ok: true,
+        msg: `Connected (${data.status ?? 'ok'}, ${data.stores ?? 0} stores)`,
+      });
+    } catch {
+      setServerStatus({
+        ok: false,
+        msg: cleaned
+          ? `Could not reach ${cleaned}/api/v1/health. Check URL, Wi-Fi, or firewall.`
+          : 'No server URL set. Enter your backend URL (e.g. http://192.168.x.x:4000).',
+      });
+    } finally {
+      setTestingServer(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,8 +57,10 @@ export function LoginPage() {
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
+      } else if (!getApiBaseUrl() && (window.location.protocol === 'capacitor:' || window.navigator.userAgent.includes('Android'))) {
+        setError('No backend server connected. Open "Server Connection" below and enter your PharmaOS server URL (e.g. http://192.168.x.x:4000 or https://...).');
       } else {
-        setError('Unable to reach server. Check your connection and try again.');
+        setError('Unable to reach server. Check your connection and Server Connection URL below.');
       }
     } finally {
       setSubmitting(false);
@@ -131,6 +162,45 @@ export function LoginPage() {
                 <div><strong>Insurance / Inventory:</strong> <code className="select-all">billing@pharmaos.in</code> / <code className="select-all">inventory@pharmaos.in</code></div>
                 <div><strong>Delivery / Patient:</strong> <code className="select-all">delivery@pharmaos.in</code> / <code className="select-all">patient@pharmaos.in</code></div>
               </div>
+            </div>
+          </details>
+
+          <details className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3">
+            <summary className="cursor-pointer font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+              <Server className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" />
+              Server Connection (Mobile / Standalone App)
+            </summary>
+            <div className="mt-2 space-y-2">
+              <label htmlFor="api-base-url" className="block text-[11px] text-slate-500 dark:text-slate-400">
+                Leave blank for same-origin web server, or enter your hosted PharmaOS URL (e.g. https://pharma.yourdomain.com).
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="api-base-url"
+                  type="url"
+                  value={apiBase}
+                  onChange={(e) => setApiBase(e.target.value)}
+                  placeholder="https://api.yourpharmacy.in"
+                  className="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                />
+                <button
+                  type="button"
+                  disabled={testingServer}
+                  onClick={() => void handleSaveAndTestServer()}
+                  className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-medium hover:bg-teal-800 disabled:opacity-50 shrink-0"
+                >
+                  {testingServer ? 'Testing...' : 'Test & Save'}
+                </button>
+              </div>
+              {serverStatus && (
+                <div
+                  className={`text-[11px] font-medium ${
+                    serverStatus.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+                  }`}
+                >
+                  {serverStatus.msg}
+                </div>
+              )}
             </div>
           </details>
         </div>

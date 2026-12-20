@@ -173,7 +173,8 @@ export function SettingsPage() {
           {syncEvents.length === 0 ? (
             <div className="text-slate-500 py-4">No offline delta events recorded yet.</div>
           ) : (
-            <table className="w-full">
+            <div className="overflow-x-auto">
+            <table className="w-full min-w-[520px]">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-slate-500">
                   <th className="py-2">Terminal / Seq</th>
@@ -195,6 +196,7 @@ export function SettingsPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           )}
         </div>
       )}

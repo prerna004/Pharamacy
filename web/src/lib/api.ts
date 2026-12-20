@@ -1,5 +1,23 @@
 const TOKEN_KEY = 'pharmaos_token';
 const STORE_KEY = 'pharmaos_store_id';
+const API_BASE_KEY = 'pharmaos_api_base';
+
+export function getApiBaseUrl(): string {
+  const stored = localStorage.getItem(API_BASE_KEY);
+  if (stored !== null && stored.trim()) {
+    return stored.trim().replace(/\/+$/, '');
+  }
+  const envUrl = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_BASE_URL;
+  return envUrl ? envUrl.trim().replace(/\/+$/, '') : '';
+}
+
+export function setApiBaseUrl(url: string | null): void {
+  if (url && url.trim()) {
+    localStorage.setItem(API_BASE_KEY, url.trim().replace(/\/+$/, ''));
+  } else {
+    localStorage.removeItem(API_BASE_KEY);
+  }
+}
 
 export function getAuthToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -45,7 +63,8 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     headers.set('X-Store-Id', storeId);
   }
 
-  const res = await fetch(`/api/v1${path}`, {
+  const base = getApiBaseUrl();
+  const res = await fetch(`${base}/api/v1${path}`, {
     ...options,
     headers,
   });

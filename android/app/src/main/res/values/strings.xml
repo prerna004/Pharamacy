@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PharmaOS</string>
+    <string name="title_activity_main">PharmaOS</string>
+    <string name="package_name">in.pharmaos.app</string>
+    <string name="custom_url_scheme">in.pharmaos.app</string>
+</resources>
